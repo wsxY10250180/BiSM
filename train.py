@@ -3,7 +3,7 @@ import torch
 from torch.utils.data import DataLoader
 import argparse
 from utils.utils import setup_seed, get_transform
-from models.model import NAGL
+from models.model_nagl import NAGL
 from utils.dataset import FSDataset
 from utils.metrics import FewShotMetric
 import csv
@@ -16,7 +16,6 @@ def run(args,model,dataloader,optimizer=None,training=True):
         model.eval()
     products = dataloader.dataset.products
     mean_loss, mean_loss_i, mean_loss_p = 0, 0, 0
-    iter_times = []
 
     fs_metric = FewShotMetric(products)
     for i, data in enumerate(dataloader):
@@ -30,8 +29,6 @@ def run(args,model,dataloader,optimizer=None,training=True):
         support_normal = data['support_normal'] # (img: [B, n_shot, C, H, W], mask: [B, n_shot, H, W]) or None
         support_abnormal = data['support_abnormal'] # (img: [B, a_shot, C, H, W], mask: [B, a_shot, H, W]) or None
 
-        torch.cuda.synchronize()
-        start_time = time.time()
         image_level_logits, pixel_level_logits, loss_i, loss_p = model(args, query_image, query_mask, image_level_label, support_normal, support_abnormal)
         loss = loss_i + loss_p
 
@@ -39,10 +36,6 @@ def run(args,model,dataloader,optimizer=None,training=True):
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
-
-        torch.cuda.synchronize()
-        inf_time = time.time() - start_time
-        iter_times.append(inf_time)
 
         mean_loss += loss
         mean_loss_i += loss_i
@@ -56,7 +49,7 @@ def run(args,model,dataloader,optimizer=None,training=True):
 
     mean_i_roc, mean_p_roc = fs_metric.get_scores()
     fs_metric.print_metrics()
-    return mean_i_roc, mean_p_roc, mean_loss/len(dataloader), iter_times
+    return mean_i_roc, mean_p_roc, mean_loss/len(dataloader)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser("NAGL", add_help=True)
@@ -165,27 +158,35 @@ if __name__ == '__main__':
     time_file = os.path.join(args.save_path, "time_measurements.csv")
     with open(time_file, 'w', newline='') as csvfile:
         writer = csv.writer(csvfile)
-        writer.writerow(["Epoch", "Iter", "Time_s"])
+        writer.writerow(["Epoch", "Time_s"])
 
         for epoch in range(args.epoch):
             args.current_epoch = epoch
             print(f'Epoch: {epoch}, Learning Rate: {scheduler.get_last_lr()[0]}')
             print(f'----------Train-----------')
-            mean_i_roc, mean_p_roc, mean_loss, train_times = run(args,
+
+            torch.cuda.synchronize()
+            start_time = time.time()
+
+            mean_i_roc, mean_p_roc, mean_loss = run(args,
                             model,
                             train_dataloader,
                             optimizer,
                             training=True)
+
+            torch.cuda.synchronize()
+            end_time = time.time()
+
+            writer.writerow([epoch, f"{end_time - start_time:.5f}"])
+
             scheduler.step()
             print(f'Train Results \t || I-AUROC: {mean_i_roc:.4f}, P-AUROC: {mean_p_roc:.4f}, Loss: {mean_loss:.4f}')
-            for it, t in enumerate(train_times):
-                writer.writerow([epoch, it, f"{t:.5f}"])
             # save the last checkpoint
             torch.save({name: param for name, param in model.named_parameters() if param.requires_grad}, f'{args.save_path}/n_{args.n_shot}_a_{args.a_shot}_last.pth')
 
             with torch.no_grad():
                 print(f'--------Validation--------')
-                mean_i_roc, mean_p_roc, mean_loss, val_times = run(args,
+                mean_i_roc, mean_p_roc, mean_loss = run(args,
                                            model,
                                            val_dataloader,
                                            training=False)

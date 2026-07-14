@@ -1,12 +1,12 @@
-CUDA_VISIBLE_DEVICES=0 python train.py \
-  --data_root /gpool/home/wangshaoxiong/dataset \
-  --fold 0 \
+python train.py \
+  --data_root /root/autodl-tmp/dataset \
+  --fold 1 \
   --epoch 20 \
   --batch_size 8 \
   --image_size 448 \
   --print_freq 50 \
-  --n_shot 2 \
+  --n_shot 1 \
   --a_shot 1 \
   --learning_rate 1e-5 \
   --num_learnable_proxies 25 \
-  --save_path ./outputs/AMCA_DRPMF_mvtec > ./outputs/mvtec2.log 2>&1 &
+  --save_path ./outputs/nagl_mvtec_to_visa_1 > ./outputs/nagl_mvtec_to_visa_1.log 2>&1 &

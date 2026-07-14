@@ -2,7 +2,7 @@
 <module type="PYTHON_MODULE" version="4">
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$" />
-    <orderEntry type="jdk" jdkName="SSH (sftp://wangshaoxiong@172.18.18.66:22/gpool/home/wangshaoxiong/.conda/envs/NAGL/bin/python)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="SSH (sftp://root@connect.westc.seetacloud.com:39839/root/miniconda3/envs/bism/bin/python)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
   <component name="PyDocumentationSettings">

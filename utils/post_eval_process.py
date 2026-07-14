@@ -515,7 +515,7 @@ def eval_finished_run(dataset, dataset_base_dir, anomaly_maps_dir, output_dir, s
             return obj, None
 
     # Create thread pool with number of workers equal to number of objects
-    with ThreadPoolExecutor(max_workers=len(objects)) as executor:
+    with ThreadPoolExecutor(max_workers=3) as executor:
         # Submit all tasks to thread pool
         future_to_idx = {
             executor.submit(process_object_wrapper, obj): i for i, obj in enumerate(objects)

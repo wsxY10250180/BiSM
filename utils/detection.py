@@ -142,7 +142,10 @@ def run_anomaly_detection(
             torch.cuda.synchronize()  # Synchronize CUDA kernels before measuring time
             inf_time = time.time() - start_time
 
-            output_distances = model_outputs['scores'].cpu().detach().numpy().squeeze()
+            if isinstance(model_outputs, dict):
+                output_distances = model_outputs['scores'].cpu().detach().numpy().squeeze()
+            else:
+                output_distances = model_outputs.cpu().detach().numpy().squeeze()
             d_masked = output_distances.reshape(grid_size2)
 
             inference_times[f"{type_anomaly}/{img_test_nr}"] = inf_time

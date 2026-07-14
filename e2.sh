@@ -1,10 +1,10 @@
-CUDA_VISIBLE_DEVICES=1 python test.py \
-    --save_path ./outputs/AMCA \
+python test.py \
+    --save_path ./outputs/nagl_mvtec_to_visa_1 \
     --image_size 448 \
     --dataset VisA \
     --n_shots 1 \
     --a_shots 1 \
     --num_learnable_proxies 25 \
-    --num_seeds 3 \
-    --eval_clf \
-    --data_root /gpool/home/wangshaoxiong/dataset/Convert_VisA/1cls > ./results/sc_fig.txt 2>&1 &
+    --num_seeds 1 \
+    --eval_segm \
+    --data_root /root/autodl-tmp/dataset/Convert_VisA > ./results/nagl_mvtec_to_visa_1.txt 2>&1 &

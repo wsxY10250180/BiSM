@@ -3,7 +3,6 @@ import numpy as np
 from einops import rearrange
 from models.attention_layer import CrossAttentionLayer, SelfAttentionLayer, PositionEmbeddingSine
 from utils.loss import FocalLoss, DiceLoss
-import os
 from models.adapter import *
 
 class NAGL(nn.Module):
@@ -12,8 +11,6 @@ class NAGL(nn.Module):
         self.args = args
         self.backbone_name = args.backbone_name
 
-        os.environ["HTTP_PROXY"] = "http://10.99.248.16:10808"
-        os.environ["HTTPS_PROXY"] = "http://10.99.248.16:10808"
         self.vision_encoder = torch.hub.load('facebookresearch/dinov2', args.backbone_name)
 
         self.hidden_dim = 384  # vits14

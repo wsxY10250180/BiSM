@@ -39,7 +39,7 @@ def parse_args():
 
     parser.add_argument("--num_seeds", type=int, default=1)
     parser.add_argument("--just_seed", type=int, default=None)
-    parser.add_argument("--eval_clf", default=True, action=argparse.BooleanOptionalAction, help="Evaluate anomaly detection performance.")
+    parser.add_argument("--eval_clf", default=False, action=argparse.BooleanOptionalAction, help="Evaluate anomaly detection performance.")
     parser.add_argument("--eval_segm", default=False, action=argparse.BooleanOptionalAction, help="Evaluate anomaly segmentation performance.")
 
     parser.add_argument("--tag", type=str, default='base', help="Optional tag for the saving directory.")
@@ -66,7 +66,7 @@ if __name__=="__main__":
     else:
         seeds = range(args.num_seeds)
     
-    result_root = "results"
+    result_root = "/root/autodl-tmp/dataset/bism/results"
     delete_anomlay_maps = False
 
     def evaluation(cls, seg, mode):

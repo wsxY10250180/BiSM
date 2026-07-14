@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/NAGL++.iml" filepath="$PROJECT_DIR$/.idea/NAGL++.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/BiSM.iml" filepath="$PROJECT_DIR$/.idea/BiSM.iml" />
     </modules>
   </component>
 </project>
